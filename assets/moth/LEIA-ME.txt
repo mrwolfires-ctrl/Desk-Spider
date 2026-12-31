@@ -1,0 +1,18 @@
+Sprites da mariposa (recortados do sprite sheet rascunho: sprite_sheet_rascunho.png).
+
+atlas.json   -> animação -> lista de quadros (frames/<animacao>_NN.png), lida pelo jogo.
+frames/      -> 122 PNGs transparentes, todos com a cabeça voltada para a DIREITA (o jogo espelha).
+
+Animações usadas pelo jogo:
+  voo_asas_batendo       voo (loop)
+  pouso                  chegada na borda (uma vez)
+  repouso_asas_fechadas  parada na borda (loop lento)
+  decolagem              sair da borda / soltar-se da teia (uma vez)
+  alerta                 percebeu a aranha (uma vez), debatendo-se na teia e sendo enrolada em seda (loop)
+  repouso_asas_fechadas  também é o corpo que aparece dentro do casulo (quadro 0)
+  morte_desaparecimento  reservada (a presa agora vira casulo de fios reais)
+
+Ainda sem uso: voo_asas_abertas, voo_transicoes_extras, repouso_pouso_variacoes, escala_tamanhos,
+variacoes_de_cor, sprites_extras_asas (prontos para variações de tamanho/cor e vistas de cima).
+
+Se você refizer o sheet: python tools/extract_moth_sprites.py assets/moth/sprite_sheet_rascunho.png assets/moth

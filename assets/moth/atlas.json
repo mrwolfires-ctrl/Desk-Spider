@@ -1,0 +1,636 @@
+{
+ "voo_asas_batendo": [
+  {
+   "file": "voo_asas_batendo_00.png",
+   "w": 100,
+   "h": 65
+  },
+  {
+   "file": "voo_asas_batendo_01.png",
+   "w": 94,
+   "h": 76
+  },
+  {
+   "file": "voo_asas_batendo_02.png",
+   "w": 75,
+   "h": 63
+  },
+  {
+   "file": "voo_asas_batendo_03.png",
+   "w": 109,
+   "h": 76
+  },
+  {
+   "file": "voo_asas_batendo_04.png",
+   "w": 94,
+   "h": 69
+  },
+  {
+   "file": "voo_asas_batendo_05.png",
+   "w": 92,
+   "h": 65
+  },
+  {
+   "file": "voo_asas_batendo_06.png",
+   "w": 110,
+   "h": 64
+  },
+  {
+   "file": "voo_asas_batendo_07.png",
+   "w": 142,
+   "h": 75
+  },
+  {
+   "file": "voo_asas_batendo_08.png",
+   "w": 78,
+   "h": 76
+  },
+  {
+   "file": "voo_asas_batendo_09.png",
+   "w": 92,
+   "h": 63
+  },
+  {
+   "file": "voo_asas_batendo_10.png",
+   "w": 84,
+   "h": 69
+  }
+ ],
+ "voo_asas_abertas": [
+  {
+   "file": "voo_asas_abertas_00.png",
+   "w": 77,
+   "h": 49
+  },
+  {
+   "file": "voo_asas_abertas_01.png",
+   "w": 117,
+   "h": 74
+  },
+  {
+   "file": "voo_asas_abertas_02.png",
+   "w": 115,
+   "h": 58
+  },
+  {
+   "file": "voo_asas_abertas_03.png",
+   "w": 89,
+   "h": 67
+  },
+  {
+   "file": "voo_asas_abertas_04.png",
+   "w": 96,
+   "h": 67
+  },
+  {
+   "file": "voo_asas_abertas_05.png",
+   "w": 104,
+   "h": 66
+  },
+  {
+   "file": "voo_asas_abertas_06.png",
+   "w": 90,
+   "h": 73
+  },
+  {
+   "file": "voo_asas_abertas_07.png",
+   "w": 110,
+   "h": 67
+  },
+  {
+   "file": "voo_asas_abertas_08.png",
+   "w": 105,
+   "h": 66
+  },
+  {
+   "file": "voo_asas_abertas_09.png",
+   "w": 81,
+   "h": 67
+  },
+  {
+   "file": "voo_asas_abertas_10.png",
+   "w": 83,
+   "h": 76
+  }
+ ],
+ "pouso": [
+  {
+   "file": "pouso_00.png",
+   "w": 92,
+   "h": 63
+  },
+  {
+   "file": "pouso_01.png",
+   "w": 91,
+   "h": 62
+  },
+  {
+   "file": "pouso_02.png",
+   "w": 86,
+   "h": 64
+  },
+  {
+   "file": "pouso_03.png",
+   "w": 65,
+   "h": 71
+  },
+  {
+   "file": "pouso_04.png",
+   "w": 84,
+   "h": 64
+  },
+  {
+   "file": "pouso_05.png",
+   "w": 94,
+   "h": 59
+  },
+  {
+   "file": "pouso_06.png",
+   "w": 90,
+   "h": 55
+  },
+  {
+   "file": "pouso_07.png",
+   "w": 93,
+   "h": 59
+  },
+  {
+   "file": "pouso_08.png",
+   "w": 78,
+   "h": 46
+  }
+ ],
+ "repouso_asas_fechadas": [
+  {
+   "file": "repouso_asas_fechadas_00.png",
+   "w": 88,
+   "h": 43
+  },
+  {
+   "file": "repouso_asas_fechadas_01.png",
+   "w": 82,
+   "h": 60
+  },
+  {
+   "file": "repouso_asas_fechadas_02.png",
+   "w": 85,
+   "h": 52
+  },
+  {
+   "file": "repouso_asas_fechadas_03.png",
+   "w": 89,
+   "h": 49
+  },
+  {
+   "file": "repouso_asas_fechadas_04.png",
+   "w": 95,
+   "h": 48
+  },
+  {
+   "file": "repouso_asas_fechadas_05.png",
+   "w": 89,
+   "h": 46
+  },
+  {
+   "file": "repouso_asas_fechadas_06.png",
+   "w": 94,
+   "h": 43
+  },
+  {
+   "file": "repouso_asas_fechadas_07.png",
+   "w": 99,
+   "h": 41
+  },
+  {
+   "file": "repouso_asas_fechadas_08.png",
+   "w": 86,
+   "h": 40
+  },
+  {
+   "file": "repouso_asas_fechadas_09.png",
+   "w": 91,
+   "h": 47
+  },
+  {
+   "file": "repouso_asas_fechadas_10.png",
+   "w": 123,
+   "h": 62
+  }
+ ],
+ "decolagem": [
+  {
+   "file": "decolagem_00.png",
+   "w": 100,
+   "h": 48
+  },
+  {
+   "file": "decolagem_01.png",
+   "w": 90,
+   "h": 61
+  },
+  {
+   "file": "decolagem_02.png",
+   "w": 83,
+   "h": 63
+  },
+  {
+   "file": "decolagem_03.png",
+   "w": 94,
+   "h": 59
+  },
+  {
+   "file": "decolagem_04.png",
+   "w": 78,
+   "h": 59
+  },
+  {
+   "file": "decolagem_05.png",
+   "w": 79,
+   "h": 62
+  },
+  {
+   "file": "decolagem_06.png",
+   "w": 78,
+   "h": 65
+  },
+  {
+   "file": "decolagem_07.png",
+   "w": 101,
+   "h": 56
+  },
+  {
+   "file": "decolagem_08.png",
+   "w": 93,
+   "h": 68
+  },
+  {
+   "file": "decolagem_09.png",
+   "w": 79,
+   "h": 59
+  },
+  {
+   "file": "decolagem_10.png",
+   "w": 86,
+   "h": 54
+  }
+ ],
+ "alerta": [
+  {
+   "file": "alerta_00.png",
+   "w": 96,
+   "h": 49
+  },
+  {
+   "file": "alerta_01.png",
+   "w": 98,
+   "h": 74
+  },
+  {
+   "file": "alerta_02.png",
+   "w": 92,
+   "h": 71
+  },
+  {
+   "file": "alerta_03.png",
+   "w": 75,
+   "h": 70
+  },
+  {
+   "file": "alerta_04.png",
+   "w": 71,
+   "h": 70
+  },
+  {
+   "file": "alerta_05.png",
+   "w": 84,
+   "h": 72
+  },
+  {
+   "file": "alerta_06.png",
+   "w": 80,
+   "h": 80
+  },
+  {
+   "file": "alerta_07.png",
+   "w": 85,
+   "h": 70
+  },
+  {
+   "file": "alerta_08.png",
+   "w": 80,
+   "h": 70
+  },
+  {
+   "file": "alerta_09.png",
+   "w": 94,
+   "h": 61
+  }
+ ],
+ "morte_desaparecimento": [
+  {
+   "file": "morte_desaparecimento_00.png",
+   "w": 82,
+   "h": 42
+  },
+  {
+   "file": "morte_desaparecimento_01.png",
+   "w": 85,
+   "h": 72
+  },
+  {
+   "file": "morte_desaparecimento_02.png",
+   "w": 79,
+   "h": 61
+  },
+  {
+   "file": "morte_desaparecimento_03.png",
+   "w": 118,
+   "h": 132
+  },
+  {
+   "file": "morte_desaparecimento_04.png",
+   "w": 91,
+   "h": 55
+  },
+  {
+   "file": "morte_desaparecimento_05.png",
+   "w": 91,
+   "h": 55
+  },
+  {
+   "file": "morte_desaparecimento_06.png",
+   "w": 90,
+   "h": 56
+  },
+  {
+   "file": "morte_desaparecimento_07.png",
+   "w": 75,
+   "h": 59
+  },
+  {
+   "file": "morte_desaparecimento_08.png",
+   "w": 71,
+   "h": 56
+  },
+  {
+   "file": "morte_desaparecimento_09.png",
+   "w": 61,
+   "h": 41
+  }
+ ],
+ "voo_transicoes_extras": [
+  {
+   "file": "voo_transicoes_extras_00.png",
+   "w": 101,
+   "h": 39
+  },
+  {
+   "file": "voo_transicoes_extras_01.png",
+   "w": 96,
+   "h": 52
+  },
+  {
+   "file": "voo_transicoes_extras_02.png",
+   "w": 89,
+   "h": 54
+  },
+  {
+   "file": "voo_transicoes_extras_03.png",
+   "w": 64,
+   "h": 51
+  },
+  {
+   "file": "voo_transicoes_extras_04.png",
+   "w": 58,
+   "h": 56
+  },
+  {
+   "file": "voo_transicoes_extras_05.png",
+   "w": 58,
+   "h": 56
+  },
+  {
+   "file": "voo_transicoes_extras_06.png",
+   "w": 60,
+   "h": 56
+  },
+  {
+   "file": "voo_transicoes_extras_07.png",
+   "w": 61,
+   "h": 53
+  },
+  {
+   "file": "voo_transicoes_extras_08.png",
+   "w": 74,
+   "h": 60
+  },
+  {
+   "file": "voo_transicoes_extras_09.png",
+   "w": 73,
+   "h": 64
+  },
+  {
+   "file": "voo_transicoes_extras_10.png",
+   "w": 59,
+   "h": 63
+  },
+  {
+   "file": "voo_transicoes_extras_11.png",
+   "w": 71,
+   "h": 58
+  },
+  {
+   "file": "voo_transicoes_extras_12.png",
+   "w": 79,
+   "h": 54
+  },
+  {
+   "file": "voo_transicoes_extras_13.png",
+   "w": 85,
+   "h": 53
+  }
+ ],
+ "repouso_pouso_variacoes": [
+  {
+   "file": "repouso_pouso_variacoes_00.png",
+   "w": 36,
+   "h": 46
+  },
+  {
+   "file": "repouso_pouso_variacoes_01.png",
+   "w": 31,
+   "h": 46
+  },
+  {
+   "file": "repouso_pouso_variacoes_02.png",
+   "w": 38,
+   "h": 46
+  },
+  {
+   "file": "repouso_pouso_variacoes_03.png",
+   "w": 40,
+   "h": 55
+  },
+  {
+   "file": "repouso_pouso_variacoes_04.png",
+   "w": 35,
+   "h": 57
+  },
+  {
+   "file": "repouso_pouso_variacoes_05.png",
+   "w": 36,
+   "h": 57
+  },
+  {
+   "file": "repouso_pouso_variacoes_06.png",
+   "w": 40,
+   "h": 53
+  },
+  {
+   "file": "repouso_pouso_variacoes_07.png",
+   "w": 37,
+   "h": 50
+  },
+  {
+   "file": "repouso_pouso_variacoes_08.png",
+   "w": 35,
+   "h": 56
+  },
+  {
+   "file": "repouso_pouso_variacoes_09.png",
+   "w": 49,
+   "h": 55
+  },
+  {
+   "file": "repouso_pouso_variacoes_10.png",
+   "w": 44,
+   "h": 52
+  },
+  {
+   "file": "repouso_pouso_variacoes_11.png",
+   "w": 48,
+   "h": 47
+  },
+  {
+   "file": "repouso_pouso_variacoes_12.png",
+   "w": 59,
+   "h": 40
+  }
+ ],
+ "escala_tamanhos": [
+  {
+   "file": "escala_tamanhos_00.png",
+   "w": 21,
+   "h": 18
+  },
+  {
+   "file": "escala_tamanhos_01.png",
+   "w": 26,
+   "h": 23
+  },
+  {
+   "file": "escala_tamanhos_02.png",
+   "w": 28,
+   "h": 24
+  },
+  {
+   "file": "escala_tamanhos_03.png",
+   "w": 34,
+   "h": 32
+  },
+  {
+   "file": "escala_tamanhos_04.png",
+   "w": 39,
+   "h": 41
+  },
+  {
+   "file": "escala_tamanhos_05.png",
+   "w": 68,
+   "h": 49
+  }
+ ],
+ "variacoes_de_cor": [
+  {
+   "file": "variacoes_de_cor_00.png",
+   "w": 57,
+   "h": 41
+  },
+  {
+   "file": "variacoes_de_cor_01.png",
+   "w": 54,
+   "h": 44
+  },
+  {
+   "file": "variacoes_de_cor_02.png",
+   "w": 56,
+   "h": 46
+  },
+  {
+   "file": "variacoes_de_cor_03.png",
+   "w": 44,
+   "h": 50
+  },
+  {
+   "file": "variacoes_de_cor_04.png",
+   "w": 55,
+   "h": 44
+  },
+  {
+   "file": "variacoes_de_cor_05.png",
+   "w": 64,
+   "h": 48
+  }
+ ],
+ "sprites_extras_asas": [
+  {
+   "file": "sprites_extras_asas_00.png",
+   "w": 54,
+   "h": 35
+  },
+  {
+   "file": "sprites_extras_asas_01.png",
+   "w": 36,
+   "h": 37
+  },
+  {
+   "file": "sprites_extras_asas_02.png",
+   "w": 19,
+   "h": 36
+  },
+  {
+   "file": "sprites_extras_asas_03.png",
+   "w": 33,
+   "h": 38
+  },
+  {
+   "file": "sprites_extras_asas_04.png",
+   "w": 20,
+   "h": 38
+  },
+  {
+   "file": "sprites_extras_asas_05.png",
+   "w": 39,
+   "h": 36
+  },
+  {
+   "file": "sprites_extras_asas_06.png",
+   "w": 43,
+   "h": 40
+  },
+  {
+   "file": "sprites_extras_asas_07.png",
+   "w": 46,
+   "h": 41
+  },
+  {
+   "file": "sprites_extras_asas_08.png",
+   "w": 31,
+   "h": 32
+  },
+  {
+   "file": "sprites_extras_asas_09.png",
+   "w": 62,
+   "h": 36
+  }
+ ]
+}
