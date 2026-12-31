@@ -29,6 +29,26 @@ configurações, modo de edição). Funciona melhor no Windows; as mariposas apa
 - **Mariposas:** voam, pousam, se prendem na teia. A aranha as envolve com **fios reais de captura**, volta
   para comer (o casulo fica murcho), corta os laços e o casulo cai; só some ao sair da margem da tela.
 
+## Princípios de realismo
+
+A fidelidade física e comportamental tem prioridade sobre o desempenho. A aranha deve parecer um
+animal construindo uma teia, não uma animação que apenas desenha uma teia pronta.
+
+- **Tecelagem gradual:** a seda deve ser depositada pelo movimento real da fiandeira, aos poucos e com
+  cuidado. Cada fio precisa respeitar a superfície, os obstáculos, o contato, a ancoragem e a tensão.
+  A construção não deve ser acelerada artificialmente nem substituída por segmentos visuais pré-definidos.
+- **Apoios válidos:** no modo realista, uma pata só pode ser considerada apoiada quando existe contato
+  físico válido com uma superfície, um fio ou um ponto de ancoragem que realmente a sustente. Nunca deve
+  haver apoio em um ponto sem suporte.
+- **Movimento limitado pelos apoios:** o corpo não pode avançar além do alcance e da capacidade de
+  sustentação das patas atualmente apoiadas. Se não houver apoio suficiente para continuar, a aranha
+  deve reposicionar as patas em pontos válidos antes de avançar.
+- **Integridade da física:** mudanças na tecelagem devem preservar e respeitar os sistemas de apoio das
+  patas, locomoção, solver físico, tensão dos fios e ancoragens. A deposição de seda deve ceder quando a
+  fiandeira não puder alcançar o ponto de trabalho sem violar essas condições.
+- **Qualidade acima de desempenho:** quando houver conflito entre otimização e fidelidade física ou
+  comportamental, priorizar a fidelidade.
+
 ## Estrutura
 
 ```
