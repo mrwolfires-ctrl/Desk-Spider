@@ -1,0 +1,25 @@
+name: Restaurar estrutura
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restaurar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0
+          pip install -r requirements.txt pytest
+          unzip -o desk-spider.zip 'desk-spider/assets/*' 'desk-spider/desk_spider/*' 'desk-spider/tests/*' 'desk-spider/tools/*' -d /tmp/x
+          cp -r /tmp/x/desk-spider/. .
+          git rm test_cognition.py test_headless.py headless.py
+          git add assets desk_spider tests tools
+          QT_QPA_PLATFORM=offscreen python -m pytest tests
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git commit -m "Restaura estrutura de pastas"
+          git push
