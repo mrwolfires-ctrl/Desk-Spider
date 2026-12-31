@@ -1320,6 +1320,27 @@ class Web(QWidget):
             if self._sleeping:
                 self.update()
 
+    def advance_at(self, index, reverse, spinneret, tolerance=18.0):
+        """Deposita seda conforme a fiandeira percorre fisicamente o segmento."""
+        f = self.fibers[index]
+        a, b = (f.b, f.a) if reverse else (f.a, f.b)
+        start = self.position(a)
+        end = self.projected_end(b, a)
+        dx, dy = end.x() - start.x(), end.y() - start.y()
+        length_sq = dx * dx + dy * dy
+        if length_sq < 1e-8:
+            return False
+        length = math.sqrt(length_sq)
+        px, py = spinneret.x() - start.x(), spinneret.y() - start.y()
+        along = (px * dx + py * dy) / length_sq
+        lateral = abs(px * dy - py * dx) / length
+        if lateral > tolerance:
+            return False
+        target_progress = bounded(along, f.progress, 1.0)
+        if target_progress <= f.progress + 1e-5:
+            return False
+        return self.advance(index, reverse, (target_progress - f.progress) * length)
+
     def step_target(self, index, reverse):
         f = self.fibers[index]
         a, b = (f.b, f.a) if reverse else (f.a, f.b)
@@ -4857,31 +4878,25 @@ class Spider(QWidget):
                 self.target = w.position(self.weave_route[0]) if self.weave_route else start
                 if len(self.weave_route) > 1:
                     self.steer_hint = w.position(self.weave_route[1])
-            elif continuing and f.progress == 0 and self.walk_distance(start) >= 24:
-                self.target = start
             else:
-                self.target = tip
+                end = w.projected_end(f.a if reverse else f.b, start_id)
+                dx, dy = end.x() - start.x(), end.y() - start.y()
+                length = math.hypot(dx, dy)
+                direction = QPointF(dx / length, dy / length) if length > 1e-6 else QPointF()
+                # A fiandeira fica na extremidade traseira: o corpo precisa avançar
+                # além do ponto de chegada para que a seda termine onde ela está.
+                lay_target = end + direction * (47 * self.s)
+                self.target = lay_target
                 self.hand_web, self.hand_target = w, self.aim_forelegs(w, tip)
                 if f.progress > 0:
-                    self.steer_hint = following if following is not None else w.projected_end(
-                        f.a if reverse else f.b, start_id)
-                if self.walk_distance(tip) < 26:
-                    amount = CFG["thread_speed"] * dt
-                    end = w.projected_end(f.a if reverse else f.b, start_id)
-                    if (following is None and dist(tip, end) <= amount and
-                            dist(self.p, self.walk_point(end)) > max(4, min(8, 12 * self.s))):
-                        # A aranha chega à junção antes de iniciar o trecho seguinte.
-                        self.target = end
-                    else:
-                        complete = w.advance(index, reverse, amount)
-                        if complete:
-                            self.route_key = None
-                            self.weave_last_end = f.a if reverse else f.b
-                            self.rear_fix_until = now + random.uniform(0.14, 0.24)
-                            if f.pause and following is None:
-                                self.pause = now + random.uniform(0.25, 0.55)
-                        else:
-                            _, _, self.target = w.step_target(index, reverse)
+                    self.steer_hint = following if following is not None else end
+                complete = w.advance_at(index, reverse, self.spinneret_pos())
+                if complete:
+                    self.route_key = None
+                    self.weave_last_end = f.a if reverse else f.b
+                    self.rear_fix_until = now + random.uniform(0.14, 0.24)
+                    if f.pause and following is None:
+                        self.pause = now + random.uniform(0.25, 0.55)
                 if 0 < f.progress < 1 and not f.trimming:
                     self.active_silk = w, index
         elif st == "haul_go":
