@@ -28,6 +28,7 @@ envolvidas em casulo de fios reais, comidas (casulo murcho) e o casulo é cortad
 A camada cognitiva (pasta desk_spider/) e os sprites (assets/moth/) são opcionais.
 """
 import math
+import side_view
 
 """
 [NOTA DE REVISÃO v4 - MARGEM CORPORAL E TRANSPORTE DO CURSOR]
@@ -109,7 +110,7 @@ from dataclasses import dataclass
 from PySide6.QtCore import Qt, QPoint, QPointF, QRect, QRectF, QTimer, QSettings
 from PySide6.QtGui import (QPainter, QPainterPath, QColor, QPen, QCursor, QGuiApplication, QIcon,
                            QPixmap, QRadialGradient, QLinearGradient, QBrush, QPolygonF)
-from PySide6.QtWidgets import (QApplication, QWidget, QMenu, QSystemTrayIcon,
+from PySide6.QtWidgets import (QPushButton, QHBoxLayout, QApplication, QWidget, QMenu, QSystemTrayIcon,
                                QDialog, QFormLayout, QDialogButtonBox, QDoubleSpinBox,
                                QCheckBox, QVBoxLayout, QLabel, QComboBox, QToolTip)
 
@@ -196,10 +197,22 @@ def rot(x, y, h):
     return QPointF(x * c - y * s, x * s + y * c)
 
 
+AREA = {}
+AREA_MIN = 300
+
+
+def area(sc):
+    r = QRect(sc.geometry())
+    left, top, right, bottom = AREA.get(sc.name(), (0, 0, 0, 0))
+    a = r.adjusted(left, top, -right, -bottom)
+    ok = a.width() >= min(AREA_MIN, r.width()) and a.height() >= min(AREA_MIN, r.height())
+    return a if ok else r
+
+
 def bounds():
     r = None
     for sc in QGuiApplication.screens():
-        r = sc.geometry() if r is None else r.united(sc.geometry())
+        r = area(sc) if r is None else r.united(area(sc))
     return r
 
 
@@ -1319,6 +1332,33 @@ class Web(QWidget):
             self._paint_dirty = True
             if self._sleeping:
                 self.update()
+
+    def advance_at(self, index, reverse, spinneret, tolerance=18.0):
+        """Deposita seda conforme a fiandeira percorre fisicamente o segmento."""
+        f = self.fibers[index]
+        a, b = (f.b, f.a) if reverse else (f.a, f.b)
+        start = self.position(a)
+        end = self.projected_end(b, a)
+        dx, dy = end.x() - start.x(), end.y() - start.y()
+        length_sq = dx * dx + dy * dy
+        if length_sq < 1e-8:
+            return False
+        length = math.sqrt(length_sq)
+        px, py = spinneret.x() - start.x(), spinneret.y() - start.y()
+        along = (px * dx + py * dy) / length_sq
+        lateral = abs(px * dy - py * dx) / length
+        if lateral > tolerance:
+            return False
+        current = f.trim_progress if f.trimming else f.progress
+        target_progress = bounded(along, current, 1.0)
+        # Não salta trechos: a fiandeira precisa percorrer fisicamente cada parte.
+        if (target_progress - current) * length > tolerance:
+            return False
+        if (1.0 - target_progress) * length <= 1.5:
+            return self.advance(index, reverse, length)
+        if target_progress <= current + 1e-5:
+            return False
+        return self.advance(index, reverse, (target_progress - current) * length)
 
     def step_target(self, index, reverse):
         f = self.fibers[index]
@@ -4376,6 +4416,8 @@ class Spider(QWidget):
         self.cocoon_web, self.cocoon_steps, self.cocoon_index = None, [], 0
         self.cocoon_center = QPointF()
         self.steer_hint = None
+        self.side_edge, self.side_mix = None, 0.0
+        self.side_turn = self.side_goal = -1.0
         self.gaze = QPointF()
         self.inspect_point, self.inspect_arrived, self.inspect_web = QPointF(), None, None
         self.turn_rate, self.last_step_group = 0.0, 1
@@ -4857,31 +4899,25 @@ class Spider(QWidget):
                 self.target = w.position(self.weave_route[0]) if self.weave_route else start
                 if len(self.weave_route) > 1:
                     self.steer_hint = w.position(self.weave_route[1])
-            elif continuing and f.progress == 0 and self.walk_distance(start) >= 24:
-                self.target = start
             else:
-                self.target = tip
+                end = w.projected_end(f.a if reverse else f.b, start_id)
+                dx, dy = end.x() - start.x(), end.y() - start.y()
+                length = math.hypot(dx, dy)
+                direction = QPointF(dx / length, dy / length) if length > 1e-6 else QPointF()
+                # A fiandeira fica na extremidade traseira: o corpo precisa avançar
+                # além do ponto de chegada para que a seda termine onde ela está.
+                lay_target = end + direction * (47 * self.s)
+                self.target = lay_target
                 self.hand_web, self.hand_target = w, self.aim_forelegs(w, tip)
                 if f.progress > 0:
-                    self.steer_hint = following if following is not None else w.projected_end(
-                        f.a if reverse else f.b, start_id)
-                if self.walk_distance(tip) < 26:
-                    amount = CFG["thread_speed"] * dt
-                    end = w.projected_end(f.a if reverse else f.b, start_id)
-                    if (following is None and dist(tip, end) <= amount and
-                            dist(self.p, self.walk_point(end)) > max(4, min(8, 12 * self.s))):
-                        # A aranha chega à junção antes de iniciar o trecho seguinte.
-                        self.target = end
-                    else:
-                        complete = w.advance(index, reverse, amount)
-                        if complete:
-                            self.route_key = None
-                            self.weave_last_end = f.a if reverse else f.b
-                            self.rear_fix_until = now + random.uniform(0.14, 0.24)
-                            if f.pause and following is None:
-                                self.pause = now + random.uniform(0.25, 0.55)
-                        else:
-                            _, _, self.target = w.step_target(index, reverse)
+                    self.steer_hint = following if following is not None else end
+                complete = w.advance_at(index, reverse, self.spinneret_pos())
+                if complete:
+                    self.route_key = None
+                    self.weave_last_end = f.a if reverse else f.b
+                    self.rear_fix_until = now + random.uniform(0.14, 0.24)
+                    if f.pause and following is None:
+                        self.pause = now + random.uniform(0.25, 0.55)
                 if 0 < f.progress < 1 and not f.trimming:
                     self.active_silk = w, index
         elif st == "haul_go":
@@ -5494,6 +5530,8 @@ class Spider(QWidget):
             else:
                 web.set_working_silk()
         self.watchdog(now)
+        self.side_screen = RealMotion.screen_at(self.p)
+        side_view.update(self, self.side_screen, dt)
         self.move(int(self.p.x() - self.half), int(self.p.y() - self.half))
         self.update()
 
@@ -5629,6 +5667,9 @@ class Spider(QWidget):
         p.fillRect(self.rect(), Qt.transparent)
         p.setCompositionMode(QPainter.CompositionMode_SourceOver)
         p.setRenderHint(QPainter.Antialiasing)
+        if self.side_edge:
+            side_view.draw_side(self, p, off, self.side_screen, self.side_edge, FEMUR, TIBIA, LEN)
+            return
         p.save()
         p.setOpacity(0.20)
         self.draw_legs(p, shadows, off, QColor(0, 0, 0))
@@ -5728,6 +5769,160 @@ def delete_one():
         SPIDERS[-1].delete()
 
 
+
+def load_area():
+    store = QSettings("DeskSpider", "DeskSpider")
+    for sc in QGuiApplication.screens():
+        raw = str(store.value("area/" + sc.name().replace("/", "_"), ""))
+        try:
+            values = tuple(max(0, int(v)) for v in raw.split(","))
+        except ValueError:
+            continue
+        if len(values) == 4:
+            AREA[sc.name()] = values
+
+
+def save_area():
+    store = QSettings("DeskSpider", "DeskSpider")
+    for name, values in AREA.items():
+        store.setValue("area/" + name.replace("/", "_"), ",".join(map(str, values)))
+    store.sync()
+
+
+AREA_EDITORS = []
+
+
+class AreaEditor(QWidget):
+    """Editor de margens por monitor; arraste as bordas e salve ou cancele."""
+    GRAB = 28
+
+    def __init__(self, sc):
+        super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.StrongFocus)
+        self.sc, self.drag, self.hover = sc, "", ""
+        self.setGeometry(sc.geometry())
+        self.full = QRect(0, 0, sc.geometry().width(), sc.geometry().height())
+        self.sel = area(sc).translated(-sc.geometry().topLeft())
+        box = QWidget(self)
+        row = QHBoxLayout(box)
+        for label, action in (("Salvar", lambda: close_area_editors(True)),
+                              ("Tela inteira", self.reset),
+                              ("Cancelar", lambda: close_area_editors(False))):
+            button = QPushButton(label, box)
+            button.clicked.connect(action)
+            row.addWidget(button)
+        box.adjustSize()
+        box.move((self.full.width() - box.width()) // 2, self.full.height() // 2 + 30)
+
+    def reset(self):
+        self.sel = QRect(self.full)
+        self.update()
+
+    def margins(self):
+        sel, full = self.sel, self.full
+        return (sel.left(), sel.top(), full.right() - sel.right(), full.bottom() - sel.bottom())
+
+    def hit(self, p):
+        sel, g, found = self.sel, self.GRAB, ""
+        if abs(p.x() - sel.left()) <= g:
+            found += "l"
+        elif abs(p.x() - sel.right()) <= g:
+            found += "r"
+        if abs(p.y() - sel.top()) <= g:
+            found += "t"
+        elif abs(p.y() - sel.bottom()) <= g:
+            found += "b"
+        return found
+
+    def mousePressEvent(self, e):
+        self.drag = self.hit(e.position().toPoint())
+
+    def mouseReleaseEvent(self, e):
+        self.drag = ""
+
+    def mouseMoveEvent(self, e):
+        p, sel, full = e.position().toPoint(), QRect(self.sel), self.full
+        if self.drag:
+            w, h = min(AREA_MIN, full.width()), min(AREA_MIN, full.height())
+            if "l" in self.drag:
+                sel.setLeft(max(0, min(p.x(), sel.right() - w + 1)))
+            if "r" in self.drag:
+                sel.setRight(min(full.right(), max(p.x(), sel.left() + w - 1)))
+            if "t" in self.drag:
+                sel.setTop(max(0, min(p.y(), sel.bottom() - h + 1)))
+            if "b" in self.drag:
+                sel.setBottom(min(full.bottom(), max(p.y(), sel.top() + h - 1)))
+            self.sel = sel
+        self.hover = self.drag or self.hit(p)
+        cursors = {"l": Qt.SizeHorCursor, "r": Qt.SizeHorCursor, "t": Qt.SizeVerCursor,
+                   "b": Qt.SizeVerCursor, "lt": Qt.SizeFDiagCursor, "rb": Qt.SizeFDiagCursor,
+                   "rt": Qt.SizeBDiagCursor, "lb": Qt.SizeBDiagCursor}
+        self.setCursor(cursors.get(self.hover, Qt.ArrowCursor))
+        self.update()
+
+    def keyPressEvent(self, e):
+        if e.key() in (Qt.Key_Return, Qt.Key_Enter):
+            close_area_editors(True)
+        elif e.key() == Qt.Key_Escape:
+            close_area_editors(False)
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        p.fillRect(self.rect(), QColor(0, 0, 0, 90))
+        sel = self.sel.adjusted(2, 2, -2, -2)
+        sides = {"l": (sel.topLeft(), sel.bottomLeft()), "r": (sel.topRight(), sel.bottomRight()),
+                 "t": (sel.topLeft(), sel.topRight()), "b": (sel.bottomLeft(), sel.bottomRight())}
+        for key, (a, b) in sides.items():
+            color = QColor(255, 196, 40) if key in self.hover else QColor(40, 220, 255)
+            for width, alpha in ((22, 40), (12, 90), (4, 255)):
+                color.setAlpha(alpha)
+                p.setPen(QPen(color, width, Qt.SolidLine, Qt.RoundCap))
+                p.drawLine(a, b)
+        p.setPen(QColor(255, 255, 255))
+        p.drawText(self.rect().adjusted(0, -40, 0, -40), Qt.AlignCenter,
+                   f"{self.sc.name()} · {self.sel.width()} x {self.sel.height()}\\n"
+                   "Arraste as bordas. Enter salva, Esc cancela.\\n"
+                   "Ao salvar, as aranhas e teias recomeçam.")
+
+
+def open_area_editor():
+    if AREA_EDITORS:
+        return
+    for sc in QGuiApplication.screens():
+        editor = AreaEditor(sc)
+        AREA_EDITORS.append(editor)
+        editor.show()
+        editor.raise_()
+    if AREA_EDITORS:
+        AREA_EDITORS[0].activateWindow()
+
+
+def close_area_editors(save):
+    changed = False
+    for editor in AREA_EDITORS:
+        if save:
+            new = editor.margins()
+            changed |= new != AREA.get(editor.sc.name(), (0, 0, 0, 0))
+            AREA[editor.sc.name()] = new
+        editor.close()
+        editor.deleteLater()
+    AREA_EDITORS.clear()
+    if changed:
+        save_area()
+        QTimer.singleShot(0, restart_spiders)
+
+
+def restart_spiders():
+    count = len(SPIDERS)
+    for spider in list(SPIDERS):
+        spider.delete()
+    SPIDERS.clear()
+    for _ in range(count):
+        add_spider()
+
+
 def main():
     parser = argparse.ArgumentParser(description="Aranhas animadas na área de trabalho.")
     parser.add_argument("quantidade", nargs="?", type=int, default=1)
@@ -5741,6 +5936,7 @@ def main():
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
     load_settings()
+    load_area()
     if args.tamanho is not None:
         CFG["scale"] = args.tamanho
     M["pos"], M["moved"] = cursor_pos(), time.perf_counter()
@@ -5765,6 +5961,7 @@ def main():
     guard_menu(menu)
     menu.addAction("Nova aranha", add_spider)
     menu.addAction("Configurações…", lambda: open_settings())
+    menu.addAction("Ajustar área da tela…", open_area_editor)
     add_edit_action(menu)
     menu.addAction("Soltar uma mariposa", spawn_moth)
     menu.addAction("Excluir uma aranha", delete_one)
