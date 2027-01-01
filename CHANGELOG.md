@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## Integração — deposição física, perfil e área de tela
+
+- Adiciona a deposição gradual baseada na posição real da fiandeira e impede saltos de trechos
+  intermediários ao avançar ou recolher seda.
+- Adiciona a vista lateral nas bordas, com transição de entrada e meia-volta gradual.
+- Adiciona ajuste de área por monitor, com arraste, salvar/cancelar e persistência via QSettings.
+- Adiciona testes isolados para deposição, vista de perfil e limites da área.
+
+
 Resumo do que mudou em cada versão (mais recente primeiro).
 
 
