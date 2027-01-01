@@ -75,10 +75,17 @@ Não renomeie o app para `desk_spider.py` (conflita com o pacote).
 
 ## Testes
 
+Os testes ficam exclusivamente em `tests/`. Para executar a suíte de integração com Qt sem abrir janelas:
+
 ```bash
-python -m unittest tests.test_cognition -v   # rápido, não precisa de interface
-python -m unittest tests.test_headless -v    # integração com Qt offscreen (~90 s): teia, captura do mouse, patas, mariposa
-python -m unittest discover -s tests         # tudo
+QT_QPA_PLATFORM=offscreen python -m pytest tests
+```
+
+Também é possível executar os testes unitários de cognição e os testes headless separadamente:
+
+```bash
+python -m unittest tests.test_cognition -v
+python -m unittest tests.test_headless -v
 ```
 
 ## Sprites
