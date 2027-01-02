@@ -3338,7 +3338,7 @@ class RealMotion:
     @staticmethod
     def screen_at(point):
         sc = QGuiApplication.screenAt(point.toPoint()) or QGuiApplication.primaryScreen()
-        return QRect(sc.geometry())
+        return area(sc)
 
     def _body_margin(self):
         return max(18.0, 48.0 * self.sp.s)
@@ -4265,14 +4265,16 @@ class RealMotion:
             sp.drive, sp.speed, sp.vel = 0.0, 0.0, QPointF()
             return
         angle = math.atan2(delta.y(), delta.x())
-        facing = angle
-        if sp.steer_hint is not None and distance < 16:
+        laying = sp.lay_heading if sp.state == "weave" else None
+        facing = angle if laying is None else laying
+        if laying is None and sp.steer_hint is not None and distance < 16:
             hint = sp.steer_hint - target
             if math.hypot(hint.x(), hint.y()) > 2:
                 facing = math.atan2(delta.y() + hint.y() * .16, delta.x() + hint.x() * .16)
         self.face(facing, dt)
         top = min(95 * math.sqrt(sp.s / .5), max(45, CFG["thread_speed"] * 1.6))
-        desired = min(top, distance * 6) * max(.15, math.cos(wrap(angle - sp.h)))
+        align = 1.0 if laying is not None else max(.15, math.cos(wrap(angle - sp.h)))
+        desired = min(top, distance * 6) * align
         sp.drive += bounded(desired - sp.drive, -320 * dt, 200 * dt)
         step = delta * min(1, sp.drive * dt / distance)
         allowed = sp.supported_motion(step)
@@ -4418,6 +4420,7 @@ class Spider(QWidget):
         self.steer_hint = None
         self.side_edge, self.side_mix = None, 0.0
         self.side_turn = self.side_goal = -1.0
+        self.lay_heading = None
         self.gaze = QPointF()
         self.inspect_point, self.inspect_arrived, self.inspect_web = QPointF(), None, None
         self.turn_rate, self.last_step_group = 0.0, 1
@@ -4566,8 +4569,30 @@ class Spider(QWidget):
     def walk_point(self, point):
         r = bounds()
         m = self._body_margin()
+        if self.state == "weave" and self.lay_heading is not None:
+            m = min(m, 32 * self.s)   # encosta mais na borda para a fiandeira alcançar o canto
         return QPointF(bounded(point.x(), r.left() + m, r.right() - m),
                        bounded(point.y(), r.top() + m, r.bottom() - m))
+
+    def lay_pose(self, start, end, tip):
+        """Corpo e direção que põem a fiandeira um pouco adiante da ponta, sem sair da tela."""
+        dx, dy = end.x() - start.x(), end.y() - start.y()
+        length = math.hypot(dx, dy)
+        if length < 1e-6:
+            return QPointF(tip), self.h
+        step = min(10.0, dist(tip, end))
+        aim = tip + QPointF(dx, dy) * (step / length)
+        travel = math.atan2(dy, dx)
+        best = None
+        for k in range(24):
+            h = wrap(travel + k * math.tau / 24)
+            body = aim + rot(47 * self.s, 0, h) - (self.body_pos() - self.p)
+            off = dist(body, self.walk_point(body))
+            # Prefere caber na tela, depois girar pouco em relação ao corpo atual.
+            cost = (off > .5, off if off > .5 else abs(wrap(h - self.h)) + .5 * abs(wrap(h - travel)))
+            if best is None or cost < best[0]:
+                best = cost, body, h
+        return best[1], best[2]
 
     def walk_distance(self, point):
         return dist(self.p, self.walk_point(point))
@@ -4872,6 +4897,7 @@ class Spider(QWidget):
                 else:
                     self.go("idle", now, .8)
         elif st == "weave":
+            self.lay_heading = None
             w = self.web
             if w is None:
                 return self.go("idle", now, 1)
@@ -4901,13 +4927,7 @@ class Spider(QWidget):
                     self.steer_hint = w.position(self.weave_route[1])
             else:
                 end = w.projected_end(f.a if reverse else f.b, start_id)
-                dx, dy = end.x() - start.x(), end.y() - start.y()
-                length = math.hypot(dx, dy)
-                direction = QPointF(dx / length, dy / length) if length > 1e-6 else QPointF()
-                # A fiandeira fica na extremidade traseira: o corpo precisa avançar
-                # além do ponto de chegada para que a seda termine onde ela está.
-                lay_target = end + direction * (47 * self.s)
-                self.target = lay_target
+                self.target, self.lay_heading = self.lay_pose(start, end, tip)
                 self.hand_web, self.hand_target = w, self.aim_forelegs(w, tip)
                 if f.progress > 0:
                     self.steer_hint = following if following is not None else end
